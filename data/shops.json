@@ -11,5 +11,6 @@
 {"name":"Barbican","url":"https://shop.barbican.org.uk","about":"Balfron Tower models and original anime posters. Skip the gifts."},
 {"name":"Retrospekt","url":"https://retrospekt.com","about":"Refurbished Walkmans, cassettes and VHS. Ships from the US."},
 {"name":"Flatspot","url":"https://www.flatspot.com","about":"Your pick for clothes. Skate shop with Polar, Dungeon, Yardsale, Helas and Pass Port."},
-{"name":"Café Royal Books","url":"https://www.caferoyalbooks.com","about":"Documentary photography, mostly British. Thin books for a few pounds and A3 prints from £12."}
+{"name":"Café Royal Books","url":"https://www.caferoyalbooks.com","about":"Documentary photography, mostly British. Thin books for a few pounds and A3 prints from £12."},
+  {"name": "Goodhood", "url": "https://www.goodhoodstore.com", "about": "East London shop: clothes, homeware and small Korg synths."}
 ]
