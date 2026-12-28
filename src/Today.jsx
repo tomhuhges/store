@@ -9,7 +9,7 @@ export default function Today({ items }) {
   if (!pool.length) return null;
   const item = pool[Math.floor((Date.now() - START) / DAY) % pool.length];
   return (
-    <a className="today" href={`#${item.id}`}>
+    <a className="today" href={`#${item.id}`} style={{ backgroundImage: `url(${JSON.stringify(item.src)})` }}>
       <Picture item={item} />
       <span className="panel">
         <span className="small">Today</span>
