@@ -15,7 +15,10 @@ async function fetchPhoto(item) {
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const image = sharp(Buffer.from(await res.arrayBuffer())).rotate();
+  let image = sharp(await sharp(Buffer.from(await res.arrayBuffer())).rotate().toBuffer());
+  // twentytwentyone puts the product at the right of a wide white picture.
+  const { width, height } = await image.metadata();
+  if (item.crop === 'right' && width > height) image = image.extract({ left: width - height, top: 0, width: height, height });
   const name = `photos/${item.id.replace('item-', '')}.jpg`;
   const out = await image.flatten({ background: '#fff' })
     .resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })

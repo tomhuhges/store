@@ -16,7 +16,7 @@ The Pages address is public, but it only serves the sign-in screen and the code.
 
 - `data/` holds the picks. Pushing a change there runs the sync job, which sends new picks and photos to Supabase.
 - The same job writes the current marks back to `data/marks.json`, on each push and early every Monday and Thursday. The file is a copy: marks made on the site always win.
-- Adding a pick: append to `data/items.json` with the next `item-NN` id, and put its photo in `data/img/`.
+- Adding a pick: append to `data/items.json` with the next `item-NN` id, with `photo` set to the address of the shop's full-size picture. The sync job fetches it into `data/photos/` and fills in `img`. If a shop refuses, the job shows a warning; put a large picture in `data/photos/` by hand and set `img`. Add `"crop":"right"` when the product sits at the right of a wide picture.
 
 ## Run it locally
 

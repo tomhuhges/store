@@ -1,6 +1,6 @@
 // Sends data/ to Supabase, then writes the current marks back to data/marks.json so the
 // next round of picks can learn from them. Runs in GitHub Actions with the secret key.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 
 const { VITE_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
@@ -19,16 +19,20 @@ const items = await json('items.json');
 const shops = await json('shops.json');
 const marks = await json('marks.json');
 
-const have = new Set();
+// Compared by size, so a replaced photo is sent again.
+const have = new Map();
 for (const folder of ['img', 'photos']) {
-  for (const f of await run(db.storage.from('picks').list(folder, { limit: 10000 }))) have.add(`${folder}/${f.name}`);
+  for (const f of await run(db.storage.from('picks').list(folder, { limit: 10000 }))) have.set(`${folder}/${f.name}`, f.metadata?.size);
 }
-const photos = items.map((i) => i.img).filter((img) => img && !have.has(img));
+const photos = [];
+for (const { img } of items) {
+  if (img && have.get(img) !== (await stat(new URL(img, data))).size) photos.push(img);
+}
 for (const img of photos) {
   await run(db.storage.from('picks').upload(img, await readFile(new URL(img, data)), { contentType: 'image/jpeg', upsert: true }));
 }
 
-await run(db.from('items').upsert(items.map(({ photo, ...item }) => item)));
+await run(db.from('items').upsert(items.map(({ photo, crop, ...item }) => item)));
 await run(db.from('shops').upsert(shops.map((s, pos) => ({ ...s, pos }))));
 
 // Only fills in marks the database doesn't have, so a choice made on the site always wins.
