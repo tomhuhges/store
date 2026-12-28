@@ -6,6 +6,7 @@ import Card, { Verdict } from './Card.jsx';
 import Detail from './Detail.jsx';
 import Logo from './Logo.jsx';
 import Masonry from './Masonry.jsx';
+import PhoneBar from './PhoneBar.jsx';
 import Shops from './Shops.jsx';
 import Today from './Today.jsx';
 
@@ -42,6 +43,8 @@ export default function App({ signOut }) {
   if (VIEWS.includes(hash)) under.current = hash;
   const view = under.current;
   const open = items.find((i) => i.id === hash);
+  const list = useRef(null);
+  const content = useRef(null);
 
   const groups = useMemo(() => {
     const g = { kept: [], look: [], new: [], binned: [] };
@@ -100,7 +103,7 @@ export default function App({ signOut }) {
 
       <div className="frame">
       {ready && view !== 'shops' && (
-        <aside>
+        <aside ref={list}>
           <div className="side">
           <ul className="cats" aria-label="Categories">
             {['', ...cats].map((c) => (
@@ -111,7 +114,8 @@ export default function App({ signOut }) {
           </div>
         </aside>
       )}
-      <div className="content">
+      {ready && view !== 'shops' && <PhoneBar cats={cats} cat={cat} pick={(c) => set({ cat: c })} list={list} content={content} />}
+      <div className="content" ref={content}>
 
       {ready && view === 'kept' && !filtered && <Today items={groups.kept} covered={Boolean(open)} />}
 

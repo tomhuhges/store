@@ -59,6 +59,8 @@ aside { flex: 0 0 clamp(184px, 15vw, 230px); background: var(--side); border-rig
 .cats button:hover:not(:disabled) { background: var(--link); color: #fff }
 .cats button[aria-pressed=true], .cats button[aria-pressed=true]:hover:not(:disabled) { background: var(--link); color: #fff; text-decoration: none }
 
+.bar { display: none }
+
 .today, .today:hover, .today:visited { display: flex; align-items: end; height: clamp(380px, 58vh, 600px); padding: 20px var(--edge); background: #fff 50% 0 / auto 100% repeat-x; color: #fff; text-decoration: none }
 .panel { width: 30%; min-width: 270px; background: var(--blue); padding: 14px 16px 16px; display: grid; gap: 10px; font-size: 17px }
 .panel h2 { font-size: clamp(32px, 3.1vw, 48px); line-height: .92; letter-spacing: -.055em }
@@ -150,7 +152,13 @@ footer.narrow { display: none }
   .side > button { display: none }
   .cats { columns: 2 }
   .cats button { min-height: 40px }
-  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .bar { --bar: 48px; position: fixed; inset: 0 0 auto; z-index: 3; height: var(--bar); display: flex; align-items: center; justify-content: space-between; padding-left: var(--gutter); background: var(--yellow); border-bottom: 1px solid #000 }
+  .bar.open::before { content: ""; position: fixed; inset: var(--bar) 0 0 }
+  .bar > a, .bar > a:visited, .bar > a:hover { width: 170px; padding: 12px 0; background: none; color: var(--blue) }
+  .burger, .burger:hover:not(:disabled) { width: 52px; height: 47px; padding: 0; border: 0; border-left: 1px solid #000; background: none }
+  .burger svg { display: block; width: 26px; margin: auto; fill: none; stroke: var(--blue); stroke-width: 2.5 }
+  .bar .cats { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--bar)); overflow: auto; background: var(--side); border-block: 1px solid #000; padding: 8px var(--gutter) }
+  .tools { top: 47px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .tools.short { grid-template-columns: minmax(0, 1fr) }
   .tools input { grid-column: 1 / -1 }
   .tools input, .tools select { font-size: 16px }
