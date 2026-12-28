@@ -27,6 +27,12 @@ const forget = () => {
 };
 export const saved = () => (last.items && last.marks ? last : null);
 
+// With last time's data on screen, checking for changes can wait until the photos are in.
+const settled = () => new Promise((done) => {
+  if (!saved() || document.readyState === 'complete') done();
+  else window.addEventListener('load', done, { once: true });
+});
+
 // The Supabase library is most of the code, so it loads only once it is needed.
 let client;
 let tell = () => {};
@@ -54,7 +60,7 @@ export const auth = {
   user: () => get(SESSION)?.user?.id ?? null,
   watch(onUser) {
     tell = onUser;
-    if (auth.user()) connect().catch(() => {});
+    if (auth.user()) settled().then(connect).catch(() => {});
     return () => { tell = () => {}; };
   },
   warm: () => { connect().catch(() => {}); },
@@ -82,6 +88,7 @@ async function addresses(db, paths) {
 }
 
 export async function load() {
+  await settled();
   const db = await connect();
   const [items, shops] = await Promise.all([
     rows(db.from('items').select('*').order('id')),
@@ -106,7 +113,7 @@ export async function load() {
 
 export function watchMarks(onMarks, onError) {
   let gone = false;
-  const read = () => connect()
+  const read = () => settled().then(connect)
     .then((db) => rows(db.from('marks').select('item_id, v, note')))
     .then((list) => {
       if (gone) return;

@@ -37,7 +37,7 @@ export default function Detail({ item, mark, setNote, choose, disabled, back, mo
     <dialog ref={box} aria-labelledby="d-title" onClose={close}
       onClick={(e) => { if (e.target === box.current) box.current.close(); }}>
       <div className="detail">
-        <div className="pic" style={{ '--ratio': 1 / (item.ratio || 1) }}><Picture item={item} sizes={`(max-width: 640px) min(96vw, ${(56 / (item.ratio || 1)).toFixed(1)}vh), min(520px, ${(78 / (item.ratio || 1)).toFixed(1)}vh)`} eager /></div>
+        <div className="pic" style={{ '--ratio': 1 / (item.ratio || 1) }}><Picture item={item} sizes={`(max-width: 640px) min(88vw, ${(56 / (item.ratio || 1)).toFixed(1)}vh), min(520px, ${(78 / (item.ratio || 1)).toFixed(1)}vh)`} eager /></div>
         <div className="info">
           <button type="button" className="close" onClick={() => box.current.close()}>Close</button>
           <h2 id="d-title">{item.title}</h2>
