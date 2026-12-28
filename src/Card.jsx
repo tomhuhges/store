@@ -22,7 +22,7 @@ export default function Card({ item, style, children }) {
         <span className="pic"><Picture item={item} /></span>
         <span className="caption">
           <h2>{item.title}</h2>
-          <span className="price">{item.price || item.source}</span>
+          {item.price && <span className="price">{item.price}</span>}
         </span>
       </a>
       {children}

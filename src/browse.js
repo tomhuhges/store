@@ -3,7 +3,6 @@ export const PRICES = [
   { id: 'u50', label: 'Under £50', test: (n) => n !== null && n < 50 },
   { id: 'u150', label: '£50 to £150', test: (n) => n !== null && n >= 50 && n <= 150 },
   { id: 'o150', label: 'Over £150', test: (n) => n !== null && n > 150 },
-  { id: 'free', label: 'Not for sale', test: (n) => n === null },
 ];
 
 export const SORTS = [
@@ -11,6 +10,9 @@ export const SORTS = [
   { id: 'low', label: 'Cheapest first' },
   { id: 'high', label: 'Dearest first' },
 ];
+
+// Places, films and things to read have no price. They get their own section.
+export const forSale = (item) => Boolean(item.price);
 
 // "from £209", "£115 + VAT" and "£1,250" all need to sort as numbers.
 export function priceOf(item) {
