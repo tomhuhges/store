@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { auth } from '#backend';
+import Logo from './Logo.jsx';
 
 export default function SignIn() {
   const [state, setState] = useState('');
@@ -15,7 +16,7 @@ export default function SignIn() {
   };
   return (
     <form className="signin" onSubmit={submit}>
-      <h1>Tomshop</h1>
+      <h1><Logo /></h1>
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="username" required />
       <label htmlFor="password">Password</label>

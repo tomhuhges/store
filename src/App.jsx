@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { load as loadData } from '#backend';
 import { useMarks } from './useMarks.js';
 import { browse, PRICES, SORTS } from './browse.js';
 import Card, { Verdict } from './Card.jsx';
 import Detail from './Detail.jsx';
+import Logo from './Logo.jsx';
 import Masonry from './Masonry.jsx';
 import Shops from './Shops.jsx';
+import Today from './Today.jsx';
 
 const VIEWS = ['kept', 'new', 'binned', 'shops'];
 const START = { q: '', cat: '', price: 'any', sort: 'new' };
@@ -77,15 +79,18 @@ export default function App({ signOut }) {
   return (
     <>
       <header>
-        <h1><a href="#kept">Tomshop</a></h1>
+        <h1><a href="#kept"><Logo /></a></h1>
         <nav aria-label="Views">
-          {tabs.map(([id, label, n]) => (
-            <a key={id} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
+          Odd, graphic and well-made things, with new picks every Monday and Thursday. See{' '}
+          {tabs.map(([id, label, n], at) => (
+            <Fragment key={id}>{['', ', ', ', ', ' and '][at]}<a href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
               {label}{ready && status === 'ready' && <span>{n}</span>}
-            </a>
-          ))}
+            </a></Fragment>
+          ))}.
         </nav>
       </header>
+
+      {ready && view === 'kept' && !filtered && <Today items={groups.kept} />}
 
       {view !== 'shops' && (
         <div className="tools" role="search">
