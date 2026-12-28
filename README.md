@@ -8,10 +8,7 @@ The Pages address is public, but it only serves the sign-in screen and the code.
 
 1. **Account.** In Supabase, go to Authentication > Users > Add user, and create yourself with an email and password. Under Authentication > Sign In / Providers, turn off new sign-ups.
 2. **Database.** Paste `supabase/schema.sql` into the SQL editor and run it. The first account becomes the owner.
-3. **Repo settings.** Under Settings > Secrets and variables > Actions:
-   - Variable `SUPABASE_URL`: the project URL
-   - Variable `SUPABASE_PUBLISHABLE_KEY`: the publishable key
-   - Secret `SUPABASE_SECRET_KEY`: the secret key. Never put this one in a variable or in the code.
+3. **Secret key.** In the repo, under Settings > Secrets and variables > Actions, add a secret `SUPABASE_SECRET_KEY` with Supabase's secret key. Never put it in a file. The project URL and publishable key are public and live in `.env.production`.
 4. **Pages.** Under Settings > Pages, set the source to GitHub Actions. A private repo needs GitHub Pro for this.
 5. **First run.** Under Actions, run "Sync picks and marks", then "Deploy site".
 
@@ -23,7 +20,7 @@ The Pages address is public, but it only serves the sign-in screen and the code.
 
 ## Run it locally
 
-`npm install`, then `npm run dev`. With no Supabase settings it reads `data/` directly and keeps marks in localStorage. To use the real database, put `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key) in `.env.local`.
+`npm install`, then `npm run dev`. With no Supabase settings it reads `data/` directly and keeps marks in localStorage. To use the real database, run `npm run dev -- --mode production`.
 
 `npm test` checks the database rules in an in-memory Postgres.
 

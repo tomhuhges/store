@@ -13,17 +13,22 @@ concurrency:
   group: sync
 jobs:
   sync:
-    if: vars.SUPABASE_URL != ''
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
+      - name: Check for the secret key
+        id: key
+        run: |
+          if [ -n "$SUPABASE_SECRET_KEY" ]; then echo "set=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::SUPABASE_SECRET_KEY is not set, so nothing was synced."; fi
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run sync
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        if: steps.key.outputs.set
+      - run: node --env-file=.env.production scripts/sync.mjs
+        if: steps.key.outputs.set
       - name: Save the marks
         run: |
           git diff --quiet data/marks.json && exit 0

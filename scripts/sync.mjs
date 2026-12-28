@@ -3,10 +3,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 
-const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) throw new Error('SUPABASE_URL and SUPABASE_SECRET_KEY must be set.');
+const { VITE_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
+if (!url || !key) throw new Error('VITE_SUPABASE_URL and SUPABASE_SECRET_KEY must be set.');
 
-const db = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const db = createClient(url, key, { auth: { persistSession: false } });
 const data = new URL('../data/', import.meta.url);
 const json = async (name) => JSON.parse(await readFile(new URL(name, data), 'utf8'));
 const run = async (query) => {

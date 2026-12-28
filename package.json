@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:claude": "vite build --mode claude",
-    "sync": "node scripts/sync.mjs",
+    "sync": "node --env-file=.env.production scripts/sync.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
