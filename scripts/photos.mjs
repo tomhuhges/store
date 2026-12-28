@@ -25,9 +25,16 @@ async function fetchPhoto(item) {
     .jpeg({ quality: 84, mozjpeg: true })
     .toFile(new URL(name, data).pathname);
   item.img = name;
+  item.ratio = Number((out.height / out.width).toFixed(3));
   console.log(`${item.id} ${out.width}x${out.height}`);
 }
 
 const todo = items.filter((i) => i.photo && !i.img?.startsWith('photos/'));
 await Promise.all(todo.map((i) => fetchPhoto(i).catch((e) => console.log(`::warning::${i.id} photo not fetched: ${e.message}`))));
+
+// The layout needs each photo's shape before it loads.
+for (const item of items.filter((i) => i.img && !i.ratio)) {
+  const { width, height } = await sharp(new URL(item.img, data).pathname).metadata();
+  item.ratio = Number((height / width).toFixed(3));
+}
 await writeFile(file, `[\n${items.map((i) => JSON.stringify(i)).join(',\n')}\n]\n`);

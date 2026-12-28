@@ -1,4 +1,4 @@
-# Keep or bin
+# Tomshop
 
 A private feed of hand-picked things. React and Vite on GitHub Pages, with Supabase for sign-in, picks, photos and marks.
 

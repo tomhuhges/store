@@ -15,14 +15,16 @@ export function Verdict({ item, value, choose, disabled }) {
   );
 }
 
-export default function Card({ item, children }) {
+export default function Card({ item, style, children }) {
   return (
-    <article>
-      <a href={`#${item.id}`}>
+    <article style={style}>
+      <a href={`#${item.id}`} title={item.title}>
         <span className="pic"><Picture item={item} /></span>
-        <h2>{item.title}</h2>
+        <span className="caption">
+          <h2>{item.title}</h2>
+          <span className="price">{item.price || item.source}</span>
+        </span>
       </a>
-      <p className="meta">{item.price && <strong>{item.price}</strong>} {item.source}</p>
       {children}
     </article>
   );

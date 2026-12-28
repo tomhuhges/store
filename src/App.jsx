@@ -4,6 +4,7 @@ import { useMarks } from './useMarks.js';
 import { browse, PRICES, SORTS } from './browse.js';
 import Card, { Verdict } from './Card.jsx';
 import Detail from './Detail.jsx';
+import Masonry from './Masonry.jsx';
 import Shops from './Shops.jsx';
 
 const VIEWS = ['kept', 'new', 'binned', 'shops'];
@@ -76,7 +77,7 @@ export default function App({ signOut }) {
   return (
     <>
       <header>
-        <h1><a href="#kept">Keep or bin</a></h1>
+        <h1><a href="#kept">Tomshop</a></h1>
         <nav aria-label="Views">
           {tabs.map(([id, label, n]) => (
             <a key={id} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
@@ -111,13 +112,11 @@ export default function App({ signOut }) {
 
         {ready && view === 'shops' && <Shops shops={shops} items={items} marks={marks} />}
         {ready && view !== 'shops' && shown.length > 0 && (
-          <div className="grid">
-            {shown.map((i) => (
-              <Card key={i.id} item={i}>
-                {view !== 'kept' && <Verdict item={i} value={marks[i.id]?.v} choose={choose} disabled={status !== 'ready'} />}
-              </Card>
-            ))}
-          </div>
+          <Masonry items={shown} below={view === 'kept' ? 0 : 54} render={(i, style) => (
+            <Card key={i.id} item={i} style={style}>
+              {view !== 'kept' && <Verdict item={i} value={marks[i.id]?.v} choose={choose} disabled={status !== 'ready'} />}
+            </Card>
+          )} />
         )}
         {status === 'ready' && ready && view !== 'shops' && shown.length === 0 && (
           <div className="empty">

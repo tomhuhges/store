@@ -15,6 +15,7 @@ create table if not exists public.items (
   why text not null default '',
   img text not null default ''
 );
+alter table public.items add column if not exists ratio real; -- photo height / width
 create table if not exists public.shops (
   url text primary key,
   name text not null,

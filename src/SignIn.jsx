@@ -15,7 +15,7 @@ export default function SignIn() {
   };
   return (
     <form className="signin" onSubmit={submit}>
-      <h1>Keep or bin</h1>
+      <h1>Tomshop</h1>
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="username" required />
       <label htmlFor="password">Password</label>
