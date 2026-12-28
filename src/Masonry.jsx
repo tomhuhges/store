@@ -19,7 +19,7 @@ export default function Masonry({ items, below = 0, render }) {
   }, []);
 
   const phone = width < 600;
-  const count = phone ? 2 : Math.max(3, Math.min(4, Math.round(width / 300)));
+  const count = phone ? 2 : Math.max(3, Math.min(4, Math.round(width / 270)));
   const gap = phone ? 10 : 16;
   const caption = phone ? 50 : 32;
   const space = phone ? 18 : 24;

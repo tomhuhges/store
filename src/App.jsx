@@ -96,14 +96,19 @@ export default function App({ signOut }) {
             </a></Fragment>
           ))}.
         </nav>
-        {ready && cats.length > 1 && (
+      </header>
+
+      <div className="frame">
+      {ready && view !== 'shops' && (
+        <aside>
           <ul className="cats" aria-label="Categories">
             {['', ...cats].map((c) => (
               <li key={c}><button type="button" aria-pressed={cat === c} onClick={() => set({ cat: c })}>{c || 'Everything'}</button></li>
             ))}
           </ul>
-        )}
-      </header>
+        </aside>
+      )}
+      <div className="content">
 
       {ready && view === 'kept' && !filtered && <Today items={groups.kept} />}
 
@@ -151,6 +156,8 @@ export default function App({ signOut }) {
           </div>
         )}
       </main>
+      </div>
+      </div>
 
       {open && ready && (
         <Detail key={open.id} item={open} mark={marks[open.id]} setNote={(note) => mark(open.id, { note })}
