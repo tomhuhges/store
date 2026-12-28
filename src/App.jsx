@@ -96,6 +96,13 @@ export default function App({ signOut }) {
             </a></Fragment>
           ))}.
         </nav>
+        {ready && cats.length > 1 && (
+          <ul className="cats" aria-label="Categories">
+            {['', ...cats].map((c) => (
+              <li key={c}><button type="button" aria-pressed={cat === c} onClick={() => set({ cat: c })}>{c || 'Everything'}</button></li>
+            ))}
+          </ul>
+        )}
       </header>
 
       {ready && view === 'kept' && !filtered && <Today items={groups.kept} />}
@@ -104,10 +111,6 @@ export default function App({ signOut }) {
         <div className={priced ? 'tools' : 'tools short'} role="search">
           <input id="q" type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })}
             placeholder="Search things, makers, shops" aria-label="Search" />
-          <select id="cat" value={cat} onChange={(e) => set({ cat: e.target.value })} aria-label="Category">
-            <option value="">Everything</option>
-            {cats.map((c) => <option key={c}>{c}</option>)}
-          </select>
           {priced && <>
           <select id="price" value={filters.price} onChange={(e) => set({ price: e.target.value })} aria-label="Price">
             {PRICES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
