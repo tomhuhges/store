@@ -26,3 +26,7 @@ The Pages address is public, but it only serves the sign-in screen and the code.
 `npm install`, then `npm run dev`. With no Supabase settings it reads `data/` directly and keeps marks in localStorage. To use the real database, put `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key) in `.env.local`.
 
 `npm test` checks the database rules in an in-memory Postgres.
+
+## Supabase in Claude Code
+
+`.mcp.json` connects Claude Code to this one Supabase project, only in this repo. It reads an access token from `SUPABASE_ACCESS_TOKEN`. In Claude's cloud environment the token is saved as a network secret for `mcp.supabase.com` instead. The token never goes in the repo.
