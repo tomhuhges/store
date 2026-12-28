@@ -101,11 +101,14 @@ export default function App({ signOut }) {
       <div className="frame">
       {ready && view !== 'shops' && (
         <aside>
+          <div className="side">
           <ul className="cats" aria-label="Categories">
             {['', ...cats].map((c) => (
               <li key={c}><button type="button" aria-pressed={cat === c} onClick={() => set({ cat: c })}>{c || 'Everything'}</button></li>
             ))}
           </ul>
+          {signOut && <button type="button" onClick={signOut}>Sign out</button>}
+          </div>
         </aside>
       )}
       <div className="content">
@@ -165,7 +168,8 @@ export default function App({ signOut }) {
           more={[...groups.kept, ...groups.look].filter((i) => i.cat === open.cat && i.id !== open.id).slice(0, 4)} />
       )}
 
-      {signOut && <footer><button type="button" onClick={signOut}>Sign out</button></footer>}
+      {/* Phones and Shops have no column to put it in. */}
+      {signOut && <footer className={ready && view !== 'shops' ? 'narrow' : undefined}><button type="button" onClick={signOut}>Sign out</button></footer>}
 
       <div className="toast" role="status">
         {last && (
