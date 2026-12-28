@@ -1,0 +1,34 @@
+name: Sync picks and marks
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', '!data/marks.json']
+  schedule:
+    # Before the Monday and Thursday picks. Also stops a free Supabase project going to sleep.
+    - cron: '17 5 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync
+jobs:
+  sync:
+    if: vars.SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run sync
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Save the marks
+        run: |
+          git diff --quiet data/marks.json && exit 0
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "Update marks" data/marks.json
+          git pull --rebase
+          git push

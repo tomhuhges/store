@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { load as loadData } from '#backend';
+import { useMarks } from './useMarks.js';
+import { browse, PRICES, SORTS } from './browse.js';
+import Card, { Verdict } from './Card.jsx';
+import Detail from './Detail.jsx';
+import Shops from './Shops.jsx';
+
+const VIEWS = ['kept', 'new', 'binned', 'shops'];
+const START = { q: '', cat: '', price: 'any', sort: 'new' };
+
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash.slice(1));
+  useEffect(() => {
+    const read = () => setHash(window.location.hash.slice(1));
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+  return hash;
+}
+
+export default function App({ signOut }) {
+  const [items, setItems] = useState([]);
+  const [shops, setShops] = useState([]);
+  const [load, setLoad] = useState('loading');
+  const [filters, setFilters] = useState(START);
+  const [last, setLast] = useState(null); // the latest choice, for undo
+  const { marks, mark, status, error } = useMarks(items);
+  const hash = useHash();
+
+  useEffect(() => {
+    loadData()
+      .then((data) => { setItems([...data.items].reverse()); setShops(data.shops); setLoad('ready'); })
+      .catch(() => setLoad('failed'));
+  }, []);
+
+  // An open item sits on top of whichever view was showing.
+  const under = useRef('kept');
+  if (VIEWS.includes(hash)) under.current = hash;
+  const view = under.current;
+  const open = items.find((i) => i.id === hash);
+
+  const groups = useMemo(() => {
+    const g = { kept: [], new: [], binned: [] };
+    for (const i of items) g[{ keep: 'kept', bin: 'binned' }[marks[i.id]?.v] || 'new'].push(i);
+    return g;
+  }, [items, marks]);
+
+  const pool = groups[view] || [];
+  const cats = [...new Set(pool.map((i) => i.cat))].sort();
+  const cat = cats.includes(filters.cat) ? filters.cat : '';
+  const shown = browse(pool, { ...filters, cat });
+  const filtered = filters.q || cat || filters.price !== 'any';
+  const ready = load === 'ready' && status !== 'loading';
+
+  const set = (change) => setFilters((f) => ({ ...f, ...change }));
+  const choose = (item, v) => {
+    const before = marks[item.id]?.v || '';
+    const next = before === v ? '' : v;
+    mark(item.id, { v: next });
+    setLast({ item, before, next });
+  };
+  useEffect(() => {
+    if (!last) return undefined;
+    const t = setTimeout(() => setLast(null), 7000);
+    return () => clearTimeout(t);
+  }, [last]);
+
+  const tabs = [
+    ['kept', 'Kept', groups.kept.length],
+    ['new', 'New', groups.new.length],
+    ['binned', 'Binned', groups.binned.length],
+    ['shops', 'Shops', shops.length],
+  ];
+
+  return (
+    <>
+      <header>
+        <h1><a href="#kept">Keep or bin</a></h1>
+        <nav aria-label="Views">
+          {tabs.map(([id, label, n]) => (
+            <a key={id} href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
+              {label}{ready && status === 'ready' && <span>{n}</span>}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {view !== 'shops' && (
+        <div className="tools" role="search">
+          <input id="q" type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })}
+            placeholder="Search things, makers, shops" aria-label="Search" />
+          <select id="cat" value={cat} onChange={(e) => set({ cat: e.target.value })} aria-label="Category">
+            <option value="">Everything</option>
+            {cats.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select id="price" value={filters.price} onChange={(e) => set({ price: e.target.value })} aria-label="Price">
+            {PRICES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </select>
+          <select id="sort" value={filters.sort} onChange={(e) => set({ sort: e.target.value })} aria-label="Order">
+            {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </div>
+      )}
+
+      <main>
+        {status === 'offline' && <p className="alert" role="alert">Your saved choices could not be reached, so nothing can be marked right now. Reload the page to try again.</p>}
+        {error && <p className="alert" role="alert">{error}</p>}
+        {load === 'failed' && <p className="alert" role="alert">The list did not load. Reload the page to try again.</p>}
+        {load !== 'failed' && !ready && <p className="empty">Loading your things…</p>}
+
+        {ready && view === 'shops' && <Shops shops={shops} items={items} marks={marks} />}
+        {ready && view !== 'shops' && shown.length > 0 && (
+          <div className="grid">
+            {shown.map((i) => (
+              <Card key={i.id} item={i}>
+                {view !== 'kept' && <Verdict item={i} value={marks[i.id]?.v} choose={choose} disabled={status !== 'ready'} />}
+              </Card>
+            ))}
+          </div>
+        )}
+        {status === 'ready' && ready && view !== 'shops' && shown.length === 0 && (
+          <div className="empty">
+            {filtered ? (
+              <><p>Nothing here matches that.</p><button type="button" onClick={() => setFilters(START)}>Clear search and filters</button></>
+            ) : (
+              <p>{{ kept: 'Nothing kept yet. Judge a few things under New.', new: 'All judged. New picks show up here.', binned: 'Nothing binned.' }[view]}</p>
+            )}
+          </div>
+        )}
+      </main>
+
+      {open && ready && (
+        <Detail key={open.id} item={open} mark={marks[open.id]} setNote={(note) => mark(open.id, { note })}
+          choose={choose} disabled={status !== 'ready'} back={view}
+          more={groups.kept.filter((i) => i.cat === open.cat && i.id !== open.id).slice(0, 4)} />
+      )}
+
+      {signOut && <footer><button type="button" onClick={signOut}>Sign out</button></footer>}
+
+      <div className="toast" role="status">
+        {last && (
+          <p>
+            {last.next === 'keep' ? 'Kept' : last.next === 'bin' ? 'Binned' : 'Unmarked'}: {last.item.title}
+            <button type="button" onClick={() => { mark(last.item.id, { v: last.before }); setLast(null); }}>Undo</button>
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
