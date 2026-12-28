@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { saveMark, watchMarks } from '#backend';
+import { saved, saveMark, watchMarks } from '#backend';
 
 export function useMarks(items) {
-  const [marks, setMarks] = useState({});
-  const [status, setStatus] = useState('loading'); // loading | ready | offline
+  const [marks, setMarks] = useState(() => saved()?.marks || {});
+  const [status, setStatus] = useState(() => (saved() ? 'ready' : 'loading')); // loading | ready | offline
   const [error, setError] = useState('');
-  const latest = useRef({});
+  const latest = useRef(marks);
   const queue = useRef({});
 
   const replace = useCallback((next) => {

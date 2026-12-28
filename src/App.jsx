@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { load as loadData } from '#backend';
+import { load as loadData, saved } from '#backend';
 import { useMarks } from './useMarks.js';
 import { browse, forSale, PRICES, SORTS } from './browse.js';
 import Card, { Verdict } from './Card.jsx';
@@ -23,9 +23,9 @@ function useHash() {
 }
 
 export default function App({ signOut }) {
-  const [items, setItems] = useState([]);
-  const [shops, setShops] = useState([]);
-  const [load, setLoad] = useState('loading');
+  const [items, setItems] = useState(() => (saved()?.items || []).toReversed());
+  const [shops, setShops] = useState(() => saved()?.shops || []);
+  const [load, setLoad] = useState(() => (saved() ? 'ready' : 'loading'));
   const [filters, setFilters] = useState(START);
   const [last, setLast] = useState(null); // the latest choice, for undo
   const { marks, mark, status, error } = useMarks(items);
@@ -33,8 +33,8 @@ export default function App({ signOut }) {
 
   useEffect(() => {
     loadData()
-      .then((data) => { setItems([...data.items].reverse()); setShops(data.shops); setLoad('ready'); })
-      .catch(() => setLoad('failed'));
+      .then((data) => { setItems(data.items.toReversed()); setShops(data.shops); setLoad('ready'); })
+      .catch(() => setLoad((l) => (l === 'ready' ? l : 'failed')));
   }, []);
 
   // An open item sits on top of whichever view was showing.
@@ -88,14 +88,14 @@ export default function App({ signOut }) {
     <>
       <header>
         <h1><a href="#kept"><Logo /></a></h1>
-        <nav aria-label="Views">
+        {(ready || load === 'failed') && <nav aria-label="Views">
           Odd, graphic and well-made things, with new picks every Monday and Thursday. See{' '}
           {tabs.map(([id, label, n], at) => (
             <Fragment key={id}>{['', ', ', ', ', ', ', ' and '][at]}<a href={`#${id}`} aria-current={view === id ? 'page' : undefined}>
               {label}{ready && status === 'ready' && <span>{n}</span>}
             </a></Fragment>
           ))}.
-        </nav>
+        </nav>}
       </header>
 
       <div className="frame">
@@ -113,7 +113,7 @@ export default function App({ signOut }) {
       )}
       <div className="content">
 
-      {ready && view === 'kept' && !filtered && <Today items={groups.kept} />}
+      {ready && view === 'kept' && !filtered && <Today items={groups.kept} covered={Boolean(open)} />}
 
       {view !== 'shops' && (
         <div className={priced ? 'tools' : 'tools short'} role="search">
@@ -169,7 +169,7 @@ export default function App({ signOut }) {
       )}
 
       {/* Phones and Shops have no column to put it in. */}
-      {signOut && <footer className={ready && view !== 'shops' ? 'narrow' : undefined}><button type="button" onClick={signOut}>Sign out</button></footer>}
+      {signOut && (ready || load === 'failed') && <footer className={ready && view !== 'shops' ? 'narrow' : undefined}><button type="button" onClick={signOut}>Sign out</button></footer>}
 
       <div className="toast" role="status">
         {last && (

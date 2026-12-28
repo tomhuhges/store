@@ -1,6 +1,6 @@
-export { loadFiles as load } from './files.js';
+import { loadFiles } from './files.js';
 
-const KEY = 'keep-or-bin';
+const KEY = 'tomshop-marks';
 const read = () => {
   try {
     return JSON.parse(localStorage.getItem(KEY)) || {};
@@ -10,6 +10,8 @@ const read = () => {
 };
 
 export const auth = null;
+export const saved = () => null;
+export const load = loadFiles;
 
 export function watchMarks(onMarks) {
   onMarks(read());

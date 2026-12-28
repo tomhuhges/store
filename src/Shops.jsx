@@ -20,7 +20,7 @@ export default function Shops({ shops, items, marks }) {
             <p>{s.about}</p>
             <p className="meta">{from.length ? `${kept.length} of ${from.length} kept` : 'No picks from here yet'}</p>
             <div className="thumbs">
-              {kept.slice(0, 5).map((i) => <a key={i.id} href={`#${i.id}`} aria-label={i.title}>{i.src ? <img src={i.src} alt="" loading="lazy" /> : i.title}</a>)}
+              {kept.slice(0, 5).map((i) => <a key={i.id} href={`#${i.id}`} aria-label={i.title}>{i.pics.length ? <img src={i.pics[0][1]} alt="" loading="lazy" /> : i.title}</a>)}
             </div>
           </li>
         );

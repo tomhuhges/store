@@ -1,7 +1,10 @@
-export function Picture({ item }) {
-  return item.src
-    ? <img src={item.src} alt="" loading="lazy" />
-    : <b>{item.title}</b>;
+export function Picture({ item, sizes, eager }) {
+  const { pics } = item;
+  if (!pics.length) return <b>{item.title}</b>;
+  return (
+    <img src={pics[Math.min(1, pics.length - 1)][1]} srcSet={pics.map(([w, url]) => `${url} ${w}w`).join(', ')} sizes={sizes}
+      alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
+  );
 }
 
 export function Verdict({ item, value, choose, disabled }) {
@@ -19,7 +22,7 @@ export default function Card({ item, style, children }) {
   return (
     <article style={style}>
       <a href={`#${item.id}`} title={item.title}>
-        <span className="pic"><Picture item={item} /></span>
+        <span className="pic"><Picture item={item} sizes="(max-width: 640px) 48vw, 310px" /></span>
         <span className="caption">
           <h2>{item.title}</h2>
           {item.price && <span className="price">{item.price}</span>}

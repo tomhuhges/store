@@ -1,11 +1,10 @@
 {
-  "name": "keep-or-bin",
+  "name": "tomshop",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:claude": "vite build --mode claude",
+    "build": "vite build && vite build --ssr src/prerender.jsx --outDir dist/prerender && node scripts/prerender.mjs",
     "sync": "node --env-file=.env.production scripts/sync.mjs",
     "test": "node --test test/*.test.mjs",
     "photos": "node scripts/photos.mjs"
@@ -18,6 +17,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "@vitejs/plugin-react": "^6.4.0",
     "vite": "^8.4.6"
   }

@@ -15,14 +15,16 @@ export default function SignIn() {
     }
   };
   return (
-    <form className="signin" onSubmit={submit}>
+    <main className="signin">
       <h1><Logo /></h1>
-      <label htmlFor="email">Email</label>
-      <input id="email" name="email" type="email" autoComplete="username" required />
-      <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" autoComplete="current-password" required />
-      <button type="submit" disabled={state === 'busy'}>Sign in</button>
-      <p role="alert">{state !== 'busy' && state}</p>
-    </form>
+      <form onSubmit={submit} onFocus={auth.warm}>
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="username" required />
+        <label htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required />
+        <button type="submit" disabled={state === 'busy'}>Sign in</button>
+        <p role="alert">{state !== 'busy' && state}</p>
+      </form>
+    </main>
   );
 }

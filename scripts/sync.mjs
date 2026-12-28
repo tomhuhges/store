@@ -1,11 +1,13 @@
 // Sends data/ to Supabase, then writes the current marks back to data/marks.json so the
 // next round of picks can learn from them. Runs in GitHub Actions with the secret key.
 import { readFile, stat, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import { createClient } from '@supabase/supabase-js';
 
 const { VITE_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
 if (!url || !key) throw new Error('VITE_SUPABASE_URL and SUPABASE_SECRET_KEY must be set.');
 
+const SIZES = [320, 640, 1200]; // the same list is in src/backend/supabase.js
 const db = createClient(url, key, { auth: { persistSession: false } });
 const data = new URL('../data/', import.meta.url);
 const json = async (name) => JSON.parse(await readFile(new URL(name, data), 'utf8'));
@@ -24,12 +26,22 @@ const have = new Map();
 for (const folder of ['img', 'photos']) {
   for (const f of await run(db.storage.from('picks').list(folder, { limit: 10000 }))) have.set(`${folder}/${f.name}`, f.metadata?.size);
 }
+const send = (path, body, contentType) => run(db.storage.from('picks').upload(path, body, { contentType, cacheControl: '31536000', upsert: true }));
+const small = (img, width) => img.replace(/\.\w+$/, `-${width}.avif`);
 const photos = [];
 for (const { img } of items) {
-  if (img && have.get(img) !== (await stat(new URL(img, data))).size) photos.push(img);
+  if (!img) continue;
+  const changed = have.get(img) !== (await stat(new URL(img, data))).size;
+  if (changed || SIZES.some((w) => !have.has(small(img, w)))) photos.push({ img, changed });
 }
-for (const img of photos) {
-  await run(db.storage.from('picks').upload(img, await readFile(new URL(img, data)), { contentType: 'image/jpeg', upsert: true }));
+// Smaller copies go first: a photo counts as sent once the original is there.
+for (const { img, changed } of photos) {
+  const original = await readFile(new URL(img, data));
+  for (const w of SIZES) {
+    const copy = await sharp(original).resize({ width: w, withoutEnlargement: true }).avif({ quality: 55, effort: 3 }).toBuffer();
+    await send(small(img, w), copy, 'image/avif');
+  }
+  if (changed) await send(img, original, 'image/jpeg');
 }
 
 await run(db.from('items').upsert(items.map(({ photo, crop, ...item }) => item)));

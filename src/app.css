@@ -1,3 +1,6 @@
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2) format("woff2") }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url(@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2) format("woff2") }
+
 /* Early web pages and art-listing sites: hotlink blue, grey buttons, hard edges, flat colour. */
 :root {
   color-scheme: light;
@@ -10,7 +13,7 @@
   --red: #d00;
   --side: #7dff5a;
   --grey: #ddd;
-  --sans: "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --gutter: max(1.6vw, 12px);
   --edge: max(var(--gutter), 50% - 640px); /* keeps content to 1280px */
@@ -98,7 +101,7 @@ dialog { width: min(1040px, 100vw - 24px); max-height: calc(100dvh - 24px); over
 dialog::backdrop { background: repeating-conic-gradient(var(--blue) 0 25%, transparent 0 50%) 0 0 / 4px 4px }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
 .detail .pic { aspect-ratio: auto; min-height: 100%; background: #fff }
-.detail .pic img { object-fit: contain; max-height: 78dvh }
+.detail .pic img { object-fit: contain; height: auto; aspect-ratio: var(--ratio); max-height: 78dvh }
 .info { padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 14px; border-left: 2px solid var(--blue) }
 .info h2 { font-size: clamp(34px, 4.4vw, 54px); line-height: .94; letter-spacing: -.055em }
 .info .meta { font-size: 15px }
@@ -132,8 +135,8 @@ textarea { padding: 10px; resize: vertical }
 footer { padding: 0 var(--edge) 40px }
 footer.narrow { display: none }
 .signin { min-height: 100vh; background: var(--blue); color: #fff; padding: 10px var(--gutter) 40px; display: grid; align-content: start; justify-items: center; gap: 8px }
-.signin > * { width: 100%; max-width: 380px }
-.signin h1 { width: clamp(230px, 46vw, 860px); max-width: none }
+.signin form { width: 100%; max-width: 380px; display: grid; gap: 8px }
+.signin h1 { width: clamp(230px, 46vw, 860px); }
 .signin label { margin: 8px 0 0 }
 .signin button { margin-top: 14px; min-height: 48px }
 .signin :focus-visible { outline-color: var(--yellow) }
@@ -162,3 +165,7 @@ footer.narrow { display: none }
   .shops .meta, .thumbs { grid-area: auto }
 }
 @media (max-width: 640px) { footer.narrow { display: block } }
+
+#shell { display: none }
+.in #shell { display: block }
+.in .signin { display: none }

@@ -19,6 +19,9 @@ The Pages address is public, but it only serves the sign-in screen and the code.
 - Things with a `price` show under "To buy". Leave `price` empty for places, films and reading, which show under "To read and visit".
 - Adding a pick: append to `data/items.json` with the next `item-NN` id, with `photo` set to the address of the shop's full-size picture. The sync job fetches it into `data/photos/` and fills in `img`. If a shop refuses, the job shows a warning; put a large picture in `data/photos/` by hand and set `img`. Add `"crop":"right"` when the product sits at the right of a wide picture.
 
+- The sync job also makes three smaller AVIF copies of each photo. The site picks the size that fits the screen.
+- The build puts the sign-in screen and styles straight into `index.html` (`scripts/prerender.mjs`), and the Supabase library loads only when needed. Signed in, the site draws from the last visit's data, kept in localStorage until sign-out, then refreshes it.
+
 ## Run it locally
 
 `npm install`, then `npm run dev`. With no Supabase settings it reads `data/` directly and keeps marks in localStorage. To use the real database, run `npm run dev -- --mode production`.

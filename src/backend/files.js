@@ -1,11 +1,10 @@
-async function getJson(path) {
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(path);
-  return res.json();
-}
+// Reads data/ straight from the dev server.
+const json = (name) => fetch(`./${name}`).then((r) => {
+  if (!r.ok) throw new Error(name);
+  return r.json();
+});
 
-// items.json, shops.json and img/ sitting beside the page.
 export async function loadFiles() {
-  const [items, shops] = await Promise.all([getJson('./items.json'), getJson('./shops.json').catch(() => [])]);
-  return { items: items.map((i) => ({ ...i, src: i.img && `./${i.img}` })), shops };
+  const [items, shops] = await Promise.all([json('items.json'), json('shops.json')]);
+  return { items: items.map((i) => ({ ...i, pics: i.img ? [[1400, `./${i.img}`]] : [] })), shops };
 }
