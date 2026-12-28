@@ -91,9 +91,11 @@ export async function load() {
   await settled();
   const db = await connect();
   const [items, shops] = await Promise.all([
-    rows(db.from('items').select('*').order('id')),
+    rows(db.from('items').select('*')),
     rows(db.from('shops').select('*').order('pos')),
   ]);
+  // By number: as text, item-100 would come before item-11.
+  items.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
   const pictured = items.filter((i) => i.img);
   const signed = await addresses(db, pictured.flatMap((i) => SIZES.map((w) => small(i.img, w))));
   // A photo whose smaller copies aren't there yet shows as it is.
