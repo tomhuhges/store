@@ -7,12 +7,14 @@
     "build": "vite build",
     "build:claude": "vite build --mode claude",
     "sync": "node --env-file=.env.production scripts/sync.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "photos": "node scripts/photos.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

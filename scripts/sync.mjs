@@ -19,13 +19,16 @@ const items = await json('items.json');
 const shops = await json('shops.json');
 const marks = await json('marks.json');
 
-const have = new Set((await run(db.storage.from('picks').list('img', { limit: 10000 }))).map((f) => `img/${f.name}`));
+const have = new Set();
+for (const folder of ['img', 'photos']) {
+  for (const f of await run(db.storage.from('picks').list(folder, { limit: 10000 }))) have.add(`${folder}/${f.name}`);
+}
 const photos = items.map((i) => i.img).filter((img) => img && !have.has(img));
 for (const img of photos) {
   await run(db.storage.from('picks').upload(img, await readFile(new URL(img, data)), { contentType: 'image/jpeg', upsert: true }));
 }
 
-await run(db.from('items').upsert(items));
+await run(db.from('items').upsert(items.map(({ photo, ...item }) => item)));
 await run(db.from('shops').upsert(shops.map((s, pos) => ({ ...s, pos }))));
 
 // Only fills in marks the database doesn't have, so a choice made on the site always wins.

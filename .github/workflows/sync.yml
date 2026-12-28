@@ -27,13 +27,16 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
         if: steps.key.outputs.set
+      - run: npm run photos
+        if: steps.key.outputs.set
       - run: node --env-file=.env.production scripts/sync.mjs
         if: steps.key.outputs.set
-      - name: Save the marks
+      - name: Save the marks and new photos
         run: |
-          git diff --quiet data/marks.json && exit 0
+          git add data
+          git diff --cached --quiet && exit 0
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git commit -m "Update marks" data/marks.json
+          git commit -m "Update marks and photos"
           git pull --rebase
           git push
