@@ -40,7 +40,7 @@ header { padding: 1px var(--gutter) 24px; background: var(--yellow); border-bott
 h1 { line-height: 0 }
 h1 { width: clamp(230px, 46vw, 860px); margin: clamp(36px, 4.2vw, 72px) auto }
 h1 a, h1 a:visited, h1 a:hover { display: block; background: none; color: var(--blue) }
-.logo { display: block; width: 100%; aspect-ratio: 8.5 }
+.logo { display: block; width: 100%; aspect-ratio: 8.5; filter: blur(5px) }
 .logo text { font: 700 160px var(--sans); fill: currentColor }
 nav { font-size: clamp(18px, 2vw, 26px); line-height: 1.35; letter-spacing: -.02em; max-width: 40em; margin: 0 auto; text-align: center; text-wrap: balance }
 nav a, nav a:visited { white-space: nowrap; color: var(--link); padding: 4px 1px }
